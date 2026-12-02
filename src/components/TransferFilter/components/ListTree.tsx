@@ -1,4 +1,4 @@
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Tree } from "antd";
 import { useTreeData } from "../hooks/useTreeData";
 import { ButtonAddAll } from "./ButtonAddAll";
@@ -19,6 +19,8 @@ export interface ListTreeProps {
   loadData: (node: EventDataNode<DataNode>) => Promise<void>;
   onItemSelect: (item: ICheckedItem) => void;
   onItemsSelect: (items: ICheckedItem[], checked: boolean) => void;
+  onItemDoubleClick?: (item: { key: string; title?: string }) => void;
+  onExpandedKeysChange?: (keys: string[]) => void;
 }
 
 export const ListTree: FC<ListTreeProps> = ({
@@ -31,10 +33,32 @@ export const ListTree: FC<ListTreeProps> = ({
   expandedKeys,
   loadData,
   onItemSelect,
-  onItemsSelect
+  onItemsSelect,
+  onItemDoubleClick,
+  onExpandedKeysChange
 }) => {
   const [internalExpandedKeys, setInternalExpandedKeys] =
     useState<string[]>(expandedKeys);
+  const frameRef = useRef<HTMLDivElement>(null);
+  const [virtualHeight, setVirtualHeight] = useState(386);
+
+  useLayoutEffect(() => {
+    if (!virtual) return;
+    const container = frameRef.current?.parentElement;
+    if (!container) return;
+
+    const update = () => {
+      const next = container.clientHeight;
+      if (next > 0) {
+        setVirtualHeight(current => (current === next ? current : next));
+      }
+    };
+
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [virtual]);
 
   const treeData = useTreeData(
     filteredItems,
@@ -53,9 +77,25 @@ export const ListTree: FC<ListTreeProps> = ({
   const checkedSet = useMemo(() => new Set(checkedKeys), [checkedKeys]);
 
   const titleRender = (node: any) => {
+    const move = () => {
+      if (node.disabled || !onItemDoubleClick) return;
+      onItemDoubleClick({
+        key: node.key,
+        title: node.sourceTitle
+      });
+    };
+
     return (
       <>
-        {node.sourceTitle}
+        <span
+          onDoubleClick={event => {
+            event.preventDefault();
+            event.stopPropagation();
+            move();
+          }}
+        >
+          {node.sourceTitle}
+        </span>
         <ButtonAddAll
           node={node}
           selected={checkedSet}
@@ -66,7 +106,9 @@ export const ListTree: FC<ListTreeProps> = ({
   };
 
   const handleExpand = (expanded: Key[]) => {
-    setInternalExpandedKeys(expanded as string[]);
+    const keys = expanded as string[];
+    setInternalExpandedKeys(keys);
+    onExpandedKeysChange?.(keys);
   };
 
   const handleCheck = (
@@ -88,21 +130,24 @@ export const ListTree: FC<ListTreeProps> = ({
   }, [expandedKeys]);
 
   return (
-    <Tree
-      blockNode
-      checkable
-      checkStrictly
-      expandedKeys={internalExpandedKeys}
-      checkedKeys={checkedKeys}
-      selectedKeys={[]}
-      treeData={treeData}
-      loadData={loadData}
-      loadedKeys={[]}
-      height={virtual ? 386 : undefined}
-      titleRender={titleRender}
-      onExpand={handleExpand}
-      onCheck={handleCheck}
-      onSelect={handleSelect}
-    />
+    <div ref={frameRef} className={virtual ? "dw-transfer-tree" : undefined}>
+      <Tree
+        blockNode
+        checkable
+        checkStrictly
+        expandAction={false}
+        expandedKeys={internalExpandedKeys}
+        checkedKeys={checkedKeys}
+        selectedKeys={[]}
+        treeData={treeData}
+        loadData={loadData}
+        loadedKeys={[]}
+        height={virtual ? virtualHeight : undefined}
+        titleRender={titleRender}
+        onExpand={handleExpand}
+        onCheck={handleCheck}
+        onSelect={handleSelect}
+      />
+    </div>
   );
 };
