@@ -1,9 +1,24 @@
 import type { ReactElement, ReactNode, CSSProperties } from "react";
 import type { PaginationType } from "antd/es/transfer/interface";
 
+/** A group the user formed by moving a whole level or all children of one parent. */
+export interface AutoUpdateGroup {
+  /** `level:<level>` or `parent:<id>`. Order in the array is registration order. */
+  id: string;
+  label: string;
+  enabled: boolean;
+}
+
 export type TransferFilterValue = {
   exclude: string[];
   include: string[] | null;
+  /**
+   * Tree selections only. Absent on flat lists and on selections that never
+   * formed a group, so older saved visualizations stay unchanged.
+   */
+  autoUpdate?: {
+    groups: AutoUpdateGroup[];
+  };
 };
 
 export interface ICheckedItem {
@@ -11,7 +26,8 @@ export interface ICheckedItem {
   title: string;
 }
 export type TransferFilterLoadDataByIdsParams = {
-  ids: string[];
+  /** Numeric catalog ids stay numbers so the API can match them. */
+  ids: Array<string | number>;
 };
 
 export type TransferFilterLoadDataByIdsResponse = {
@@ -29,7 +45,7 @@ export type TransferFilterLoadDataParams = {
   lastLevel?: boolean;
   exclude: string[];
   include: string[] | null;
-  level?: number;
+  level?: number | string;
 };
 
 export type TransferFilterLoadDataResponse = {
@@ -100,6 +116,12 @@ export interface TransferFilterProps {
   pagination?: PaginationType;
   disableRoots?: boolean;
   virtual?: boolean;
+  /** Tree dimensions remember level and parent groups. Flat lists ignore this. */
+  grouping?: boolean;
+  /** Double-click moves one row between the lists. */
+  moveOnDoubleClick?: boolean;
+  /** Plural name used in the auto-update sentence, for example "категорії". */
+  groupElements?: string;
 }
 
 export interface TransferLocale {

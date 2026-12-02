@@ -1,14 +1,16 @@
 import ListItem from "./ListItem";
 import SkeletonListItem from "@/components/Transfer/components/SkeletonListItem";
 
-import { Component } from "react";
+import { Component, Fragment } from "react";
 import { Pagination } from "antd";
+import clsx from "clsx";
 import { ListTree } from "./ListTree";
 import { isLocalDataSource } from "../helper";
 
 import type { FC, ReactNode } from "react";
 import type { PaginationType } from "antd/es/transfer/interface";
 import type { TransferListProps } from "./List";
+import type { GroupRow } from "../grouping";
 import type { ICheckedItem, TransferFilterItem } from "../types";
 
 type PartialTransferListProps = Omit<TransferListProps, "checkedKeys" | "type">;
@@ -27,6 +29,10 @@ export interface TransferListBodyProps extends PartialTransferListProps {
   enabledKeys?: string[];
   disableAll?: boolean;
   virtual?: boolean;
+  groupRows?: Array<GroupRow<TransferFilterItem>> | null;
+  onItemDoubleClick?: (item: TransferFilterItem) => void;
+  onToggleGroup?: (id: string) => void;
+  onExpandedKeysChange?: (keys: string[]) => void;
   onPageChange?: (page: number) => void;
 }
 
@@ -87,11 +93,12 @@ class ListBody extends Component<TransferListBodyProps, TransferListBodyState> {
   };
 
   getItems = () => {
-    const { filteredItems, direction, value, local } = this.props;
+    const { filteredItems, direction, value, local, groupRows } = this.props;
     const { current } = this.state;
+    const page = groupRows ?? filteredItems;
 
-    if (isLocalDataSource(value.include, direction, local)) {
-      return filteredItems.slice((current - 1) * 100, current * 100);
+    if (groupRows || isLocalDataSource(value.include, direction, local)) {
+      return page.slice((current - 1) * 100, current * 100);
     }
     return filteredItems;
   };
@@ -112,7 +119,11 @@ class ListBody extends Component<TransferListBodyProps, TransferListBodyState> {
       virtual,
       pagination,
       loadTreeData,
-      totalItemsCount
+      totalItemsCount,
+      groupRows,
+      onItemDoubleClick,
+      onToggleGroup,
+      onExpandedKeysChange
     } = this.props;
 
     let paginationNode: ReactNode = null;
@@ -121,6 +132,9 @@ class ListBody extends Component<TransferListBodyProps, TransferListBodyState> {
     const disabledSet = new Set(disabledKeys);
     const mergedPagination = parsePagination(pagination);
     const displayItems = this.getItems();
+    // An empty virtual tree is still as tall as the list, so a skeleton
+    // rendered after it is clipped. Show the skeleton in its place.
+    const initialLoading = Boolean(loading && filteredItems.length === 0);
 
     if (type !== "tree" && mergedPagination) {
       paginationNode = (
@@ -139,8 +153,16 @@ class ListBody extends Component<TransferListBodyProps, TransferListBodyState> {
 
     return (
       <>
-        <ul className={`${prefixCls}-content`}>
-          {type === "tree" ? (
+        <ul
+          className={clsx(
+            `${prefixCls}-content`,
+            virtual &&
+              type === "tree" &&
+              !initialLoading &&
+              `${prefixCls}-content-virtual`
+          )}
+        >
+          {type === "tree" && !initialLoading ? (
             <ListTree
               checkedKeys={checkedKeys}
               disabledKeys={disabledKeys!}
@@ -152,9 +174,15 @@ class ListBody extends Component<TransferListBodyProps, TransferListBodyState> {
               virtual={virtual}
               onItemSelect={this.onItemSelect}
               onItemsSelect={this.onItemsSelect}
+              onItemDoubleClick={onItemDoubleClick}
+              onExpandedKeysChange={onExpandedKeysChange}
             />
           ) : (
-            displayItems.map(item => {
+            displayItems.map(entry => {
+              const row = groupRows
+                ? (entry as (typeof groupRows)[number])
+                : null;
+              const item = row ? row.item : (entry as TransferFilterItem);
               item.key = item.key ?? item.id;
 
               const disabled = disableAll
@@ -164,14 +192,20 @@ class ListBody extends Component<TransferListBodyProps, TransferListBodyState> {
               const checked = checkedKeys.indexOf(item.key) >= 0;
 
               return (
-                <ListItem
-                  disabled={globalDisabled || disabled}
-                  key={item.key}
-                  item={item}
-                  checked={checked}
-                  prefixCls={prefixCls}
-                  onClick={this.onItemSelect}
-                />
+                <Fragment key={item.key}>
+                  <ListItem
+                    disabled={globalDisabled || disabled}
+                    item={item}
+                    checked={checked}
+                    prefixCls={prefixCls}
+                    marker={row?.marker}
+                    tag={row?.tag}
+                    onClick={this.onItemSelect}
+                    onDoubleClick={onItemDoubleClick}
+                    onToggleGroup={onToggleGroup}
+                  />
+                  {row?.dividerAfter && <li className="dw-group-divider" />}
+                </Fragment>
               );
             })
           )}
