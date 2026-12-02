@@ -3,6 +3,7 @@ import SkeletonListItem from "@/components/Transfer/components/SkeletonListItem"
 
 import { Component, Fragment } from "react";
 import { Pagination } from "antd";
+import clsx from "clsx";
 import { ListTree } from "./ListTree";
 import { isLocalDataSource } from "../helper";
 
@@ -153,11 +154,13 @@ class ListBody extends Component<TransferListBodyProps, TransferListBodyState> {
     return (
       <>
         <ul
-          className={
-            virtual && type === "tree" && !initialLoading
-              ? `${prefixCls}-content ${prefixCls}-content-virtual`
-              : `${prefixCls}-content`
-          }
+          className={clsx(
+            `${prefixCls}-content`,
+            virtual &&
+              type === "tree" &&
+              !initialLoading &&
+              `${prefixCls}-content-virtual`
+          )}
         >
           {type === "tree" && !initialLoading ? (
             <ListTree
