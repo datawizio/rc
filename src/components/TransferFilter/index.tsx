@@ -19,6 +19,7 @@ import { getAllItems } from "./helper";
 import { parseValue, useTransfer } from "./hooks/useTransfer";
 import { useConfig } from "@/hooks";
 import { notification } from "@/utils/staticAppFunctions";
+import { InfoCircleOutlined } from "@ant-design/icons";
 
 import { useEffect, useMemo, useRef, useState } from "react";
 
@@ -45,7 +46,9 @@ interface MovePatch {
   resetChecks?: boolean;
 }
 
-const withoutAutoUpdate = (value: TransferFilterValue): TransferFilterValue => ({
+const withoutAutoUpdate = (
+  value: TransferFilterValue
+): TransferFilterValue => ({
   include: value.include,
   exclude: value.exclude
 });
@@ -99,7 +102,9 @@ const TransferFilter: FC<TransferFilterProps> = ({
 
   const visibleGroups = useMemo(() => {
     if (!grouping) return [];
-    const selected = new Set((internalValue.include ?? []).map(key => String(key)));
+    const selected = new Set(
+      (internalValue.include ?? []).map(key => String(key))
+    );
     return computeVisibleGroups(
       internalValue.autoUpdate?.groups ?? [],
       selected,
@@ -121,12 +126,17 @@ const TransferFilter: FC<TransferFilterProps> = ({
 
   const publish = (
     next: TransferFilterValue,
-    change: { added?: TransferFilterItem[]; removed?: string[]; resetChecks?: boolean }
+    change: {
+      added?: TransferFilterItem[];
+      removed?: string[];
+      resetChecks?: boolean;
+    }
   ) => {
     if (!aliveRef.current) return;
     selectionRef.current = next;
     onChange?.(next);
-    if (change.removed?.length) targetListRef.current?.removeItems(change.removed);
+    if (change.removed?.length)
+      targetListRef.current?.removeItems(change.removed);
     if (change.added?.length) targetListRef.current?.upsertItems(change.added);
     dispatch({
       type: "setState",
@@ -145,7 +155,11 @@ const TransferFilter: FC<TransferFilterProps> = ({
     return keys.map(key => {
       const hit = known.get(String(key));
       if (hit) {
-        return { key: hit.key, title: hit.title, id: hit.key } as TransferFilterItem;
+        return {
+          key: hit.key,
+          title: hit.title,
+          id: hit.key
+        } as TransferFilterItem;
       }
       const node = catalogRef.current.node(String(key));
       const raw = node?.rawKey ?? key;
@@ -198,7 +212,10 @@ const TransferFilter: FC<TransferFilterProps> = ({
     let base = readSelection(current);
     if (patch.groups) base = { ...base, groups: patch.groups };
     if (patch.direction === "add" && patch.keys) {
-      base = { ...base, ...selectionAfterAdd(base.include, base.exclude, patch.keys) };
+      base = {
+        ...base,
+        ...selectionAfterAdd(base.include, base.exclude, patch.keys)
+      };
     }
     if (patch.direction === "remove" && patch.keys) {
       base = {
@@ -235,7 +252,7 @@ const TransferFilter: FC<TransferFilterProps> = ({
       include: base.include,
       exclude: base.exclude,
       groups: base.groups,
-      removedKeys: patch.direction === "remove" ? patch.keys ?? [] : [],
+      removedKeys: patch.direction === "remove" ? (patch.keys ?? []) : [],
       registrations,
       catalog: catalogRef.current,
       levelLabel
@@ -274,7 +291,8 @@ const TransferFilter: FC<TransferFilterProps> = ({
 
     groups.forEach(group => {
       if (isLevelGroupId(group.id)) levels.add(group.id.slice("level:".length));
-      else if (group.id.startsWith("parent:")) parents.add(parentOfGroupId(group.id));
+      else if (group.id.startsWith("parent:"))
+        parents.add(parentOfGroupId(group.id));
     });
 
     for (const level of levels) {
@@ -287,7 +305,8 @@ const TransferFilter: FC<TransferFilterProps> = ({
       };
       if (String(level) !== "1") params.level = level;
       const response = await loadData(params, "reconcile");
-      const full = response.count == null || response.count <= response.data.length;
+      const full =
+        response.count == null || response.count <= response.data.length;
       catalogRef.current.ingest(
         normalizeCatalogItems(response.data, !!disableRoots),
         full ? { level } : null
@@ -478,7 +497,10 @@ const TransferFilter: FC<TransferFilterProps> = ({
     }
 
     publish(
-      { ...withoutAutoUpdate({ include, exclude }), ...(current.autoUpdate ? { autoUpdate: current.autoUpdate } : {}) },
+      {
+        ...withoutAutoUpdate({ include, exclude }),
+        ...(current.autoUpdate ? { autoUpdate: current.autoUpdate } : {})
+      },
       { added: items, resetChecks: true }
     );
   };
@@ -605,7 +627,11 @@ const TransferFilter: FC<TransferFilterProps> = ({
     else moveFlatLeft([moved.key]);
   };
 
-  const setGroupsEnabled = (ids: string[], enabled: boolean, announce: boolean) => {
+  const setGroupsEnabled = (
+    ids: string[],
+    enabled: boolean,
+    announce: boolean
+  ) => {
     if (ids.length === 0) return;
     enqueue(async () => {
       const current = readSelection(selectionRef.current);
@@ -614,6 +640,7 @@ const TransferFilter: FC<TransferFilterProps> = ({
       });
       if (!aliveRef.current || !announce) return;
       notification.info({
+        icon: <InfoCircleOutlined className="dw-auto-update-notice-icon" />,
         title: t(enabled ? "AUTO_UPDATE_RULE_ON" : "AUTO_UPDATE_RULE_OFF", {
           count: ids.length,
           defaultValue: enabled
@@ -673,7 +700,9 @@ const TransferFilter: FC<TransferFilterProps> = ({
         selectVisible={grouping}
         onCatalogItems={onCatalogItems}
         onItemDoubleClick={
-          moveOnDoubleClick ? item => moveByDoubleClick("left", item) : undefined
+          moveOnDoubleClick
+            ? item => moveByDoubleClick("left", item)
+            : undefined
         }
       />
       <Operation
@@ -719,9 +748,13 @@ const TransferFilter: FC<TransferFilterProps> = ({
           if (!group) return;
           setGroupsEnabled([id], !group.enabled, false);
         }}
-        onSetGroupsEnabled={(ids, enabled) => setGroupsEnabled(ids, enabled, true)}
+        onSetGroupsEnabled={(ids, enabled) =>
+          setGroupsEnabled(ids, enabled, true)
+        }
         onItemDoubleClick={
-          moveOnDoubleClick ? item => moveByDoubleClick("right", item) : undefined
+          moveOnDoubleClick
+            ? item => moveByDoubleClick("right", item)
+            : undefined
         }
       />
     </div>

@@ -363,10 +363,7 @@ export default class TransferList extends PureComponent<
     });
   };
 
-  mergeItems = (
-    current: TransferFilterItem[],
-    extra: TransferFilterItem[]
-  ) => {
+  mergeItems = (current: TransferFilterItem[], extra: TransferFilterItem[]) => {
     const byKey = new Map<string, TransferFilterItem>();
     current.forEach(item => {
       const key = groupKey(item);
@@ -714,9 +711,7 @@ export default class TransferList extends PureComponent<
         enabledKeys={isLeftDirection && include !== null ? include : []}
         checkedKeys={checkedKeys}
         totalItemsCount={
-          grouped
-            ? grouped.rows.length
-            : this.getTotalCount(filteredItems)
+          grouped ? grouped.rows.length : this.getTotalCount(filteredItems)
         }
         loadTreeData={this.loadTreeData}
         onPageChange={this.handlePageChange}

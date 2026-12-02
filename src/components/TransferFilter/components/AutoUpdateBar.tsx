@@ -78,10 +78,7 @@ export const AutoUpdateBar: FC<AutoUpdateBarProps> = ({
       </Button>
       {searchNote && (
         <div className="dw-auto-update-note">
-          {translate(
-            "AUTO_UPDATE_SEARCH_NOTE",
-            "Based on the current search"
-          )}
+          {translate("AUTO_UPDATE_SEARCH_NOTE", "Based on the current search")}
         </div>
       )}
     </div>
@@ -100,8 +97,8 @@ export const GroupTag: FC<GroupTagProps> = ({ label, enabled, onToggle }) => {
   };
 
   return (
-    <button
-      type="button"
+    <Button
+      type="text"
       className={`dw-group-tag${enabled ? " is-on" : ""}`}
       aria-pressed={enabled}
       title={
@@ -127,6 +124,6 @@ export const GroupTag: FC<GroupTagProps> = ({ label, enabled, onToggle }) => {
       <span className="dw-group-tag-label">
         <span className="dw-group-tag-label-text">{label}</span>
       </span>
-    </button>
+    </Button>
   );
 };

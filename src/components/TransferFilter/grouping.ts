@@ -82,7 +82,11 @@ export class TransferCatalog {
       );
     }
 
-    if (scope.level === undefined || scope.level === null || scope.level === "") {
+    if (
+      scope.level === undefined ||
+      scope.level === null ||
+      scope.level === ""
+    ) {
       return;
     }
 
@@ -98,7 +102,8 @@ export class TransferCatalog {
     );
 
     const pure =
-      unscoped || items.every(item => item.level == null || item.level === levelKey);
+      unscoped ||
+      items.every(item => item.level == null || item.level === levelKey);
     if (!pure) {
       // Level 1 is requested without a level param, so the API returns the
       // root together with every direct child. Those child lists are complete.
@@ -277,9 +282,7 @@ export const computeVisibleGroups = (
     const keys = resolveGroupKeys(group.id, catalog);
     if (!keys || keys.length === 0 || !covers(keys, target, covered)) return;
 
-    const parentId = isLevelGroupId(group.id)
-      ? ""
-      : parentOfGroupId(group.id);
+    const parentId = isLevelGroupId(group.id) ? "" : parentOfGroupId(group.id);
     // A raw parent id is not a group name. Hide the tag until the catalog
     // knows the parent, and never show a group that lost a member.
     let label: string;
@@ -504,7 +507,7 @@ export const sameSelection = (
 ): boolean => {
   const currentInclude = current.include;
   if ((next.include === null) !== (currentInclude === null)) return false;
-    if (next.include && currentInclude) {
+  if (next.include && currentInclude) {
     if (next.include.length !== currentInclude.length) return false;
     for (let index = 0; index < next.include.length; index += 1) {
       if (String(next.include[index]) !== String(currentInclude[index])) {

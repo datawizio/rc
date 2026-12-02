@@ -5,6 +5,7 @@
   --primary-color: #722ed1;
   --primary-medium-color: #975fe4;
   --primary-light-color: #e3d1ff;
+  --warning-color: #ffc107;
 
   --icon-color-dark-theme: hsl(0, 0%, 100%);
   --color-dark-theme: #fff;
@@ -46,6 +47,13 @@
   --item-checked-bg-color: #f9f0ff;
   --item-checked-bg-color-hover: #f5e6ff;
 
+  --transfer-group-bg: #f6f2fe;
+  --transfer-group-bg-hover: #ede3fc;
+  --transfer-group-border: #e4d9fb;
+  --transfer-tag-bg: #f3f4f6;
+  --transfer-tag-bg-hover: #eaebed;
+  --transfer-tag-border: #e5e7eb;
+
   --skeleton-bg-color: rgb(238, 238, 238);
   --skeleton-bg-img: linear-gradient(
     90deg,
@@ -72,6 +80,7 @@
   --primary-color: #975fe4;
   --primary-medium-color: #975fe4;
   --primary-light-color: #e3d1ff;
+  --warning-color: #ffc107;
 
   --icon-color-dark-theme: hsl(0, 0%, 100%);
   --color-dark-theme: #fff;
@@ -112,6 +121,29 @@
 
   --item-checked-bg-color: #1e1828;
   --item-checked-bg-color-hover: #191421;
+
+  --transfer-group-bg: color-mix(
+    in srgb,
+    var(--primary-color) 16%,
+    var(--bg-dark-color)
+  );
+  --transfer-group-bg-hover: color-mix(
+    in srgb,
+    var(--primary-color) 26%,
+    var(--bg-dark-color)
+  );
+  --transfer-group-border: color-mix(
+    in srgb,
+    var(--primary-color) 45%,
+    transparent
+  );
+  --transfer-tag-bg: var(--ant-tag-background-color);
+  --transfer-tag-bg-hover: color-mix(
+    in srgb,
+    var(--text-color) 10%,
+    var(--ant-tag-background-color)
+  );
+  --transfer-tag-border: var(--ant-tag-border-color);
 
   --skeleton-bg-color: rgb(70 70 70);
   --skeleton-bg-img: linear-gradient(
