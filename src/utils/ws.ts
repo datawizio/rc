@@ -1,3 +1,5 @@
+import { Queue } from "@/utils/queue";
+
 export type WebSocketMessage = {
   id?: string;
   type: "subscribe" | "complete" | "connection_init" | "ping" | "error";
@@ -7,7 +9,7 @@ export type WebSocketMessage = {
 /**
  * Close codes that mean the socket can be opened again.
  * Normal closure (1000), protocol errors, and auth or policy
- * rejections are left out: retrying those does not recover the session.
+ * rejections are left out: retrying this does not recover the session.
  *
  * https://developer.mozilla.org/en-US/docs/Web/API/CloseEvent/code
  */
@@ -27,7 +29,7 @@ export class WebSocketManager {
   > = {};
 
   private _messages: Record<string, WebSocketMessage> = {};
-  private _queue: WebSocketMessage[] = [];
+  private _queue = new Queue<WebSocketMessage>();
   private _counter: number = 0;
 
   private _isOnline: boolean = true;
@@ -75,6 +77,40 @@ export class WebSocketManager {
     this._initEvents();
   }
 
+  private _isHealthy() {
+    return Boolean(
+      this._ws && this._ws.readyState === WebSocket.OPEN && this._authToken
+    );
+  }
+
+  /**
+   * Writes one message to the open socket.
+   * Returns false when the socket cannot take it, without touching the queue.
+   */
+  private _write(message: WebSocketMessage) {
+    const socket = this._ws;
+    if (!this._isHealthy() || !socket) return false;
+
+    const id = this._extractPrimaryMessageId(message.id);
+    const query = message.payload?.query;
+
+    if (id && !query?.startsWith("mutation")) {
+      this._messages[id] = message;
+    }
+
+    socket.send(JSON.stringify(message));
+    return true;
+  }
+
+  private _drainQueue() {
+    let message = this._queue.peek();
+
+    while (message !== undefined && this._write(message)) {
+      this._queue.dequeue();
+      message = this._queue.peek();
+    }
+  }
+
   private async _onOpen() {
     if (!this._getAuthToken) {
       throw new Error("Authentication failed.");
@@ -82,14 +118,21 @@ export class WebSocketManager {
 
     this._authToken = await this._getAuthToken();
 
-    this._queue.unshift({
+    const connectionInit: WebSocketMessage = {
       type: "connection_init",
       payload: { authorization: this._authToken }
-    });
+    };
 
-    while (this._queue.length > 0) {
-      this.sendMessage(this._queue[0]);
-      this._queue.shift();
+    if (!this._write(connectionInit)) {
+      this._authToken = null;
+      return;
+    }
+
+    this._drainQueue();
+
+    if (!this._isHealthy()) {
+      this._authToken = null;
+      return;
     }
 
     if (this._counter > 0) {
@@ -146,19 +189,8 @@ export class WebSocketManager {
   }
 
   public sendMessage(message: WebSocketMessage) {
-    if (this._ws && this._ws.readyState === WebSocket.OPEN && this._authToken) {
-      const id = this._extractPrimaryMessageId(message.id);
-      const query = message.payload?.query;
-
-      if (id && !query?.startsWith("mutation")) {
-        this._messages[id] = message;
-      }
-
-      this._ws.send(JSON.stringify(message));
-      return;
-    }
-
-    this._queue.push(message);
+    if (this._write(message)) return;
+    this._queue.enqueue(message);
   }
 
   public subscribe(
