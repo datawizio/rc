@@ -21,6 +21,15 @@ import "./index.less";
 
 export type ExpandOptions = "horizontally" | "grouped" | "flat";
 
+const PARENT_LEVEL_PERCENT_METRICS = new Set([
+  "turnover_percent_part_parent",
+  "products_qty_percent_part_parent",
+  "profit_percent_part_parent"
+]);
+
+const includesParentLevelPercentMetric = (value: unknown) =>
+  typeof value === "string" && PARENT_LEVEL_PERCENT_METRICS.has(value);
+
 export interface TableMenuProps extends ButtonProps {
   filename?: string;
   getFilename?: () => string;
@@ -49,6 +58,7 @@ export interface TableMenuProps extends ButtonProps {
 const TableMenu: FC<TableMenuProps> = ({
   config = {},
   settings = {},
+  params,
   onSendClick,
   exportHandler,
   exportHandlerCallback,
@@ -92,6 +102,36 @@ const TableMenu: FC<TableMenuProps> = ({
     (metric: { value: string }) => !nonExpandableMetrics.has(metric.value)
   );
 
+  const hasParentLevelPercentMetric = useMemo(() => {
+    const fieldGroups = [params?.$body, params?.$columns, params?.$rows];
+    if (
+      fieldGroups.some(
+        fields =>
+          Array.isArray(fields) && fields.some(includesParentLevelPercentMetric)
+      )
+    ) {
+      return true;
+    }
+
+    const axisGroups = [
+      vertical_axis_metrics,
+      settings.vertical_axis_2_metrics
+    ];
+    return axisGroups.some(
+      metrics =>
+        Array.isArray(metrics) &&
+        metrics.some((metric: { value?: unknown }) =>
+          includesParentLevelPercentMetric(metric?.value)
+        )
+    );
+  }, [
+    params?.$body,
+    params?.$columns,
+    params?.$rows,
+    settings.vertical_axis_2_metrics,
+    vertical_axis_metrics
+  ]);
+
   const { tableState, dispatch } = useMemo(() => {
     if (context) {
       return { tableState: context.tableState, dispatch: context.dispatch };
@@ -124,7 +164,7 @@ const TableMenu: FC<TableMenuProps> = ({
 
         saveAs(new Blob([fileData]), file);
 
-        message.success({ content: t("SUCCESS"), key: messageKey });
+        await message.success({ content: t("SUCCESS"), key: messageKey });
 
         if (exportHandlerCallback && fileData) {
           await exportHandlerCallback(new Blob([fileData]), file);
@@ -192,11 +232,12 @@ const TableMenu: FC<TableMenuProps> = ({
       send_xlsx_expand_submenu: false,
 
       expand_tree_grouped:
-        show_send_to_email_expand_grouped ||
-        (!expand_horizontally &&
-          ((has_tree && expand_tree) ||
-            (!has_tree && dimension_count > 1 && expand_tree) ||
-            dimension_count > 1)),
+        !hasParentLevelPercentMetric &&
+        (show_send_to_email_expand_grouped ||
+          (!expand_horizontally &&
+            ((has_tree && expand_tree) ||
+              (!has_tree && dimension_count > 1 && expand_tree) ||
+              dimension_count > 1))),
 
       expand_tree_horizontally:
         show_send_to_email_expand_horizontally ||
@@ -217,6 +258,7 @@ const TableMenu: FC<TableMenuProps> = ({
     expand_horizontally,
     expand_tree,
     hasExpandableMetrics,
+    hasParentLevelPercentMetric,
     has_tree,
     is_visualization,
     show_send_to_email_expand_grouped,
