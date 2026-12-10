@@ -1,4 +1,6 @@
 import { notification } from "@/utils/staticAppFunctions";
+import { sanitizeHtml } from "@/utils/sanitizeHtml";
+
 import type { FC } from "react";
 
 export interface ApiErrorProps {
@@ -16,7 +18,7 @@ export interface ApiErrorComponent extends FC<ApiErrorProps> {
 }
 
 const ApiError: ApiErrorComponent = ({ errors }) => {
-  return <span dangerouslySetInnerHTML={{ __html: errors }} />;
+  return <span dangerouslySetInnerHTML={{ __html: sanitizeHtml(errors) }} />;
 };
 
 ApiError.showError = (errors: string) => {
@@ -35,7 +37,7 @@ ApiError.showNotification = (
     type === "error" ? notification.error : notification.warning;
 
   const descriptionContent = description ? (
-    <div dangerouslySetInnerHTML={{ __html: description }}></div>
+    <div dangerouslySetInnerHTML={{ __html: sanitizeHtml(description) }}></div>
   ) : null;
 
   notificationFunction({

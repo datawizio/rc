@@ -1,6 +1,7 @@
 import { useState, type FC } from "react";
 import { Row } from "antd";
 import { CloseOutlined } from "@ant-design/icons";
+import { sanitizeHtml } from "@/utils/sanitizeHtml";
 
 import "./index.less";
 
@@ -20,7 +21,7 @@ const Announcement: FC<AnnouncementProps> = ({ message }) => {
       <div className="announcement-container-message">
         <p
           dangerouslySetInnerHTML={{
-            __html: message
+            __html: sanitizeHtml(message)
           }}
         />
       </div>
