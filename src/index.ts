@@ -89,3 +89,5 @@ export { FieldText } from "./components/FormBuilder/fields/Text";
 export { ForbiddenIcon } from "./components/Icons/ForbiddenIcon";
 export { OopsIcon } from "./components/Icons/OopsIcon";
 export { RefreshIcon } from "./components/Icons/RefreshIcon";
+
+export { sanitizeHtml } from "./utils/sanitizeHtml";

@@ -67,6 +67,7 @@
     "clsx": "^2.1.1",
     "country-flag-icons": "^1.6.4",
     "dayjs": "1.11.19",
+    "dompurify": "^3.5.1",
     "file-saver": "^2.0.5",
     "libphonenumber-js": "^1.12.31",
     "lodash": "^4.17.23",
