@@ -124,7 +124,6 @@ interface VirtualTableContext extends VirtualTableOptions {
 
   row_height: number[];
   row_count: number;
-  prev_row_count: number;
   wrap_inst: React.RefObject<HTMLDivElement>;
 
   // Returns the last state.
@@ -164,7 +163,6 @@ function default_context(): VirtualTableContext {
     re_computed: 0,
     row_height: [],
     row_count: 0,
-    prev_row_count: 0,
     offset_top: 0 | 0,
     offset_head: 0 | 0,
     offset_tail: 0 | 1,
@@ -306,12 +304,7 @@ function update_wrap_style(ctx: VirtualTableContext, h: number): void {
   if (ctx.wrapper_height === h) return;
   ctx.wrapper_height = h;
 
-  const s = ctx.wrap_inst.current.style;
-
-  s.height = h
-    ? ((s.maxHeight = h + "px"), s.maxHeight)
-    : ((s.maxHeight = "unset"), s.maxHeight);
-
+  ctx.wrap_inst.current.style.height = h > 0 ? `${h}px` : "";
   ctx.on_update_wrap_style();
 }
 
@@ -347,43 +340,26 @@ function repainting(ctx: VirtualTableContext): void {
   ctx.handle_paint = repainting_implementation(ctx, -1);
 }
 
-function srs_expand(
-  ctx: VirtualTableContext,
-  len: number,
-  prev_len: number,
-  fill_value: number
-): void {
-  const s_len = len - prev_len;
-  const shadow_rows = new Array(s_len).fill(fill_value);
-  ctx.row_height = ctx.row_height.concat(shadow_rows);
-  ctx.computed_h += s_len * fill_value;
-}
+function resize_row_heights(ctx: VirtualTableContext, len: number): void {
+  const rows = ctx.row_height;
+  const prev_len = rows.length;
 
-function srs_shrink(
-  ctx: VirtualTableContext,
-  len: number,
-  prev_len: number
-): void {
   if (len === 0) {
     ctx.computed_h = 0;
-    ctx.row_height.length = 0;
+    rows.length = 0;
     ctx.top = 0;
-    return;
+  } else if (len < prev_len) {
+    for (let i = len; i < prev_len; ++i) {
+      ctx.computed_h -= rows[i];
+    }
+    rows.length = len;
+  } else if (len > prev_len) {
+    const estimated_height = ctx.possible_height_per_tr;
+    for (let i = prev_len; i < len; ++i) {
+      rows.push(estimated_height);
+    }
+    ctx.computed_h += (len - prev_len) * estimated_height;
   }
-
-  const rows = ctx.row_height;
-
-  let h2shrink = 0;
-  for (let i = len; i < prev_len; ++i) {
-    h2shrink += rows[i];
-  }
-  ctx.computed_h -= h2shrink;
-}
-
-function set_tr_cnt(ctx: VirtualTableContext, n: number): void {
-  ctx.re_computed = n - ctx.row_count;
-  ctx.prev_row_count = ctx.row_count;
-  ctx.row_count = n;
 }
 
 interface VirtualTableProps {
@@ -632,6 +608,7 @@ const VirtualTable: React.ForwardRefRenderFunction<
         if (ctx.re_computed !== 0) {
           // Rerender
           ctx.re_computed = 0;
+          repainting(ctx);
           scroll_hook({
             target: { scrollTop: ctx.top, scrollLeft: ctx.left },
             flag: SCROLL_EVENT_RECOMPUTE
@@ -649,30 +626,16 @@ const VirtualTable: React.ForwardRefRenderFunction<
   delete style_copy.width;
   delete style_copy.height;
 
-  const tableHeight = useMemo<string | number>(() => {
-    let temp: string | number = "auto";
-    if (ctx.row_count && ctx.row_height.length) {
-      temp = ctx.row_count * Math.max(...ctx.row_height);
-    }
-    return temp;
-  }, [ctx.row_count, ctx.row_height]);
-
-  // Min height for table
-  const minHeight = useMemo(() => {
-    if (typeof ctx.scroll.y === "number") {
-      return ctx.scroll.y - 10;
-    }
-  }, [ctx.scroll.y]);
-
+  // The batched repaint applies the cached total row height to the wrapper.
   const wrap_style = useMemo<React.CSSProperties>(
     () => ({
       width: "100%",
-      height: tableHeight,
-      minHeight,
+      minHeight:
+        typeof ctx.scroll.y === "number" ? ctx.scroll.y - 10 : undefined,
       position: "relative",
       transform: "matrix(1, 0, 0, 1, 0, 0)"
     }),
-    [tableHeight]
+    [ctx.scroll.y]
   );
 
   const Table = ctx.components.table!;
@@ -704,7 +667,7 @@ const VirtualWrapper: React.FC<
   const Wrapper = ctx.components.body!.wrapper!;
 
   // Reference https://github.com/react-component/table/blob/master/src/Body/index.tsx#L6
-  let len = Array.isArray(rows) ? rows.length : 0;
+  const len = Array.isArray(rows) ? rows.length : 0;
 
   let { offset_head: head, offset_tail: tail } = ctx;
 
@@ -727,7 +690,6 @@ const VirtualWrapper: React.FC<
           trs = rows;
         }
         ctx.re_computed = len;
-        ctx.prev_row_count = len;
         ctx.row_count = len;
       }
       break;
@@ -746,25 +708,9 @@ const VirtualWrapper: React.FC<
         }
 
         if (ctx.row_count !== len) {
-          set_tr_cnt(ctx, len);
-        }
-
-        len = ctx.row_count;
-        const prev_len = ctx.prev_row_count;
-
-        // Shadow rows rendering phase.
-        if (len < prev_len) {
-          srs_shrink(ctx, len, prev_len);
-        } else if (len > prev_len) {
-          const row_h = ctx.row_height;
-
-          if (len - row_h.length > 0) {
-            srs_expand(ctx, len, row_h.length, ctx.possible_height_per_tr);
-          } else {
-            // Calculate the total height quickly.
-            row_h.fill(ctx.possible_height_per_tr, prev_len, len);
-            ctx.computed_h += ctx.possible_height_per_tr * (len - prev_len);
-          }
+          ctx.re_computed = len - ctx.row_count;
+          ctx.row_count = len;
+          resize_row_heights(ctx, len);
         }
 
         if (len) {
@@ -774,8 +720,6 @@ const VirtualWrapper: React.FC<
         } else {
           trs = rows;
         }
-
-        ctx.prev_row_count = ctx.row_count;
       }
       break;
 
@@ -811,7 +755,6 @@ const VirtualRow: React.FC<React.PropsWithChildren<VirtualRowProps>> = ({
 
   const row_props = children[0].props;
   const index: number = row_props.record[row_idx];
-  const last_index = useRef(index);
 
   const expanded_cls = useMemo(
     () => `.${row_props.prefixCls}-expanded-row`,
@@ -825,7 +768,7 @@ const VirtualRow: React.FC<React.PropsWithChildren<VirtualRowProps>> = ({
       console.assert(ctx.vt_state === VT_STATE.INIT);
       ctx.vt_state = VT_STATE.LOADED;
       ctx.possible_height_per_tr = inst.current!.offsetHeight;
-      srs_expand(ctx, ctx.row_count, 0, ctx.possible_height_per_tr);
+      resize_row_heights(ctx, ctx.row_count);
 
       // Create a timeout task.
       repainting_implementation(ctx, 16);
@@ -835,10 +778,10 @@ const VirtualRow: React.FC<React.PropsWithChildren<VirtualRowProps>> = ({
   }, []);
 
   useEffect(() => {
-    const rowElm = inst.current;
+    const curr_h = ctx.row_height[index];
+    if (curr_h === undefined) return;
 
-    // For nested (expanded) elements don't calculate height and add on cache as it's already accommodated on parent row
-    // if (!rowElm.matches(".ant-table-row-level-0")) return;
+    const rowElm = inst.current;
 
     let h = rowElm!.offsetHeight;
     let sibling = rowElm!.nextSibling as HTMLTableRowElement;
@@ -849,12 +792,7 @@ const VirtualRow: React.FC<React.PropsWithChildren<VirtualRowProps>> = ({
       sibling = sibling.nextSibling as HTMLTableRowElement;
     }
 
-    const curr_h = ctx.row_height[index];
-    const last_h = ctx.row_height[last_index.current];
-
-    ctx.computed_h -= curr_h;
-    ctx.computed_h += last_h;
-    ctx.computed_h += h - last_h;
+    ctx.computed_h += h - curr_h;
     ctx.row_height[index] = h;
 
     repainting(ctx);
