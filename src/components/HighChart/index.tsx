@@ -9,12 +9,11 @@ import {
   forwardRef
 } from "react";
 
-import type { FC } from "react";
 import type { HighChartProps, HighChartRef } from "./types";
 
 import "./index.less";
 
-const HighChart: FC<HighChartProps> = forwardRef<HighChartRef, HighChartProps>(
+const HighChart = forwardRef<HighChartRef, HighChartProps>(
   (
     { config, loading, responsible = false, constructorType = "chart" },
     ref
