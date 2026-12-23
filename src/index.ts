@@ -89,3 +89,29 @@ export { FieldText } from "./components/FormBuilder/fields/Text";
 export { ForbiddenIcon } from "./components/Icons/ForbiddenIcon";
 export { OopsIcon } from "./components/Icons/OopsIcon";
 export { RefreshIcon } from "./components/Icons/RefreshIcon";
+
+export { default as WhatsNewNotification } from "./components/WhatsNewNotification/components/WhatsNewCard";
+export { default as WhatsNewNotifications } from "./components/WhatsNewNotification";
+export { useWhatsNewNotifications } from "./components/WhatsNewNotification/hooks/useWhatsNewNotifications";
+export {
+  selectWhatsNewNotification,
+  isWhatsNewNotificationEligible,
+  matchWhatsNewPath,
+  matchesAnyWhatsNewPath
+} from "./components/WhatsNewNotification/utils/selectNotification";
+export {
+  getSafeWhatsNewUrl,
+  isSafeWhatsNewUrl,
+  isInternalWhatsNewUrl,
+  toWhatsNewNavigationPath
+} from "./components/WhatsNewNotification/utils/links";
+export type {
+  WhatsNewStatus,
+  WhatsNewContent,
+  WhatsNewRules,
+  WhatsNewUserState,
+  WhatsNewItem,
+  WhatsNewContext,
+  WhatsNewNotificationProps,
+  WhatsNewNotificationsProps
+} from "./components/WhatsNewNotification/types";
