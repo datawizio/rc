@@ -1,42 +1,3 @@
-// Component tokens. Light theme follows the prototype; colors that exist as
-// shared RC theme tokens are taken from src/styles/themes.less.
-.theme-light,
-:root {
-  --whats-new-bg: var(--bg-lighter-color, #fff);
-  --whats-new-border: #e0dbe8;
-  --whats-new-shadow: 0 8px 28px rgba(9, 1, 28, 0.16);
-  --whats-new-tag-bg: #f0e6fc;
-  --whats-new-tag-color: #531dab;
-  --whats-new-title-color: var(--text-color-title, rgba(0, 0, 0, 0.95));
-  --whats-new-text: #595959;
-  --whats-new-primary-bg: #722ed1;
-  --whats-new-primary-bg-hover: #531dab;
-  --whats-new-primary-color: #fff;
-  --whats-new-link-color: #722ed1;
-  --whats-new-link-color-hover: #391085;
-  --whats-new-close-color: #595959;
-  --whats-new-close-color-hover: #1f1f1f;
-  --whats-new-focus-color: #975fe4;
-}
-
-.theme-dark {
-  --whats-new-bg: var(--bg-lighter-color);
-  --whats-new-border: var(--ant-tag-border-color);
-  --whats-new-shadow: var(--box-shadow-lg);
-  --whats-new-tag-bg: var(--item-checked-bg-color);
-  --whats-new-tag-color: var(--primary-light-color);
-  --whats-new-title-color: var(--text-color-title);
-  --whats-new-text: var(--text-color);
-  --whats-new-primary-bg: var(--primary-color);
-  --whats-new-primary-bg-hover: #531dab;
-  --whats-new-primary-color: var(--color-dark-theme);
-  --whats-new-link-color: var(--primary-light-color);
-  --whats-new-link-color-hover: var(--primary-color);
-  --whats-new-close-color: var(--text-color);
-  --whats-new-close-color-hover: var(--text-color-title);
-  --whats-new-focus-color: var(--primary-color);
-}
-
 .whats-new-notification {
   position: fixed;
   right: 24px;
@@ -51,11 +12,11 @@
   flex-direction: column;
   gap: 8px;
   padding: 16px 20px;
-  border: 1px solid var(--whats-new-border);
+  border: 1px solid var(--ant-tag-border-color);
   border-radius: 8px;
-  background: var(--whats-new-bg);
-  box-shadow: var(--whats-new-shadow);
-  color: var(--whats-new-text);
+  background: var(--bg-lighter-color);
+  box-shadow: var(--box-shadow-lg);
+  color: var(--text-color);
   font-family: var(--ant-font-family, "Roboto", sans-serif);
   font-size: 14px;
   line-height: 1.45;
@@ -69,7 +30,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--whats-new-focus-color);
+    outline: 2px solid var(--primary-medium-color);
     outline-offset: 2px;
   }
 
@@ -78,8 +39,8 @@
     max-width: calc(100% - 28px);
     padding: 3px 10px;
     border-radius: 20px;
-    background: var(--whats-new-tag-bg);
-    color: var(--whats-new-tag-color);
+    background: var(--item-checked-bg-color);
+    color: var(--primary-light-color);
     font-size: 12px;
     font-weight: 500;
   }
@@ -95,17 +56,18 @@
     padding: 0;
     border: 0;
     background: none;
-    color: var(--whats-new-close-color);
+    color: var(--text-color);
+    font-size: 18px;
     cursor: pointer;
 
     &:hover {
-      color: var(--whats-new-close-color-hover);
+      color: #1f1f1f;
     }
   }
 
   &__title {
     padding-inline-end: 28px;
-    color: var(--whats-new-title-color);
+    color: var(--text-color-title);
     font-size: 17px;
     font-weight: 600;
     line-height: 1.3;
@@ -113,7 +75,7 @@
 
   &__description {
     margin: 0;
-    color: var(--whats-new-text);
+    color: var(--text-color);
   }
 
   &__actions {
@@ -129,9 +91,9 @@
     max-width: 100%;
     padding: 0 18px;
     border-radius: 6px;
-    border-color: var(--whats-new-primary-bg);
-    background: var(--whats-new-primary-bg);
-    color: var(--whats-new-primary-color);
+    border-color: var(--primary-color);
+    background: var(--primary-color);
+    color: var(--color-dark-theme);
     font-weight: 500;
     white-space: normal;
     box-shadow: none;
@@ -139,9 +101,9 @@
     &:hover,
     &:focus,
     &:active {
-      border-color: var(--whats-new-primary-bg-hover);
-      background: var(--whats-new-primary-bg-hover);
-      color: var(--whats-new-primary-color);
+      border-color: #531dab;
+      background: #531dab;
+      color: var(--color-dark-theme);
     }
   }
 
@@ -151,15 +113,32 @@
     max-width: 100%;
     height: 44px;
     padding: 0 12px;
-    color: var(--whats-new-link-color);
+    color: var(--primary-color);
     font-weight: 500;
     text-decoration: none;
     cursor: pointer;
 
     &:hover,
     &:focus {
-      color: var(--whats-new-link-color-hover);
+      color: #391085;
       text-decoration: none;
+    }
+  }
+}
+
+.theme-dark {
+  .whats-new-notification {
+    &__close:hover {
+      color: var(--text-color-title);
+    }
+
+    &__learn-more {
+      color: var(--primary-light-color);
+
+      &:hover,
+      &:focus {
+        color: var(--primary-color);
+      }
     }
   }
 }

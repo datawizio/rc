@@ -1,4 +1,5 @@
 import clsx from "clsx";
+import { CloseOutlined } from "@ant-design/icons";
 import Button from "@/components/Button";
 import { WHATS_NEW_ROOT_CLASS } from "../../constants";
 import { getSafeWhatsNewUrl } from "../../utils/links";
@@ -7,23 +8,6 @@ import type { FC } from "react";
 import type { WhatsNewNotificationProps } from "../../types";
 
 import "../../index.less";
-
-const CloseIcon = () => {
-  return (
-    <svg
-      width="18"
-      height="18"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <path d="M6 6l12 12M18 6L6 18" />
-    </svg>
-  );
-};
 
 const WhatsNewCard: FC<WhatsNewNotificationProps> = ({
   content,
@@ -59,7 +43,7 @@ const WhatsNewCard: FC<WhatsNewNotificationProps> = ({
         className="whats-new-notification__close"
         onClick={onClose}
       >
-        <CloseIcon />
+        <CloseOutlined aria-label={undefined} />
       </button>
 
       <div className="whats-new-notification__title">{title}</div>
