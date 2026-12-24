@@ -35,6 +35,7 @@ export const matchWhatsNewPath = (
 
   const source = normalizedPattern
     .split("/")
+    .filter(segment => segment !== "")
     .map(segment => {
       if (segment === "**") return "(?:/.*)?";
       return "/" + segment.split("*").map(escapeRegExp).join("[^/]*");

@@ -1,5 +1,3 @@
-const ABSOLUTE_URL_REGEXP = /^[a-z][a-z\d+\-.]*:/i;
-
 const getBaseUrl = () => {
   return typeof window !== "undefined"
     ? window.location.href
@@ -17,25 +15,12 @@ export const getSafeWhatsNewUrl = (url?: string | null): string | null => {
   const trimmed = url.trim();
   if (!trimmed) return null;
 
-  if (ABSOLUTE_URL_REGEXP.test(trimmed)) {
-    try {
-      const { protocol } = new URL(trimmed);
-      return protocol === "http:" || protocol === "https:" ? trimmed : null;
-    } catch {
-      return null;
-    }
+  try {
+    const { protocol } = new URL(trimmed, getBaseUrl());
+    return protocol === "http:" || protocol === "https:" ? trimmed : null;
+  } catch {
+    return null;
   }
-
-  if (trimmed.startsWith("//")) {
-    try {
-      const { protocol } = new URL(trimmed, getBaseUrl());
-      return protocol === "http:" || protocol === "https:" ? trimmed : null;
-    } catch {
-      return null;
-    }
-  }
-
-  return trimmed;
 };
 
 export const isSafeWhatsNewUrl = (url?: string | null): boolean => {

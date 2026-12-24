@@ -38,13 +38,13 @@ const WhatsNewCard: FC<WhatsNewNotificationProps> = ({
     <div className={clsx(WHATS_NEW_ROOT_CLASS, className)}>
       {tag ? <span className="whats-new-notification__tag">{tag}</span> : null}
 
-      <button
-        type="button"
+      <Button
+        type="text"
+        border={false}
         className="whats-new-notification__close"
+        icon={<CloseOutlined />}
         onClick={onClose}
-      >
-        <CloseOutlined aria-label={undefined} />
-      </button>
+      />
 
       <div className="whats-new-notification__title">{title}</div>
 
